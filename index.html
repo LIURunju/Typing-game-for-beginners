@@ -637,6 +637,11 @@
     .br-row b { font-family: var(--f-num); font-weight: 400; color: var(--shu); }
     #battleResult.hidden { display: none; }
     #battleResult button.bt-secondary { background: rgba(236,227,204,.06); color: var(--washi); border-color: rgba(236,227,204,.45); box-shadow: none; }
+/* 当前线路 */
+#battlePanel .bt-path { margin: 2px 0 10px; font-size: 12px; line-height: 1.5; color: #5b4a33; display: flex; gap: 6px; align-items: baseline; }
+#battlePanel .bt-path::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2f7d4f; transform: translateY(-1px); }
+#battlePanel .bt-path.relay::before { background: #d4a72c; }
+#battlePanel .bt-path[hidden] { display: none; }
   </style>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
   <script type="module">
@@ -925,6 +930,7 @@
           <button type="button" onclick="copyInvite()" class="bt-copy"><i class="fa-solid fa-link"></i> <span data-i18n="btCopyLink">招待リンクをコピー</span></button></div>
         <p class="bt-hint" data-i18n="btShareHint"></p>
         <ul class="bt-players"><li id="btMe"></li><li id="btOppRow"></li></ul>
+        <p id="btPath" class="bt-path" hidden></p>
         <p id="btSettings" class="bt-settings"></p>
         <button type="button" id="btReadyBtn" onclick="toggleReady()" class="bt-primary"></button>
         <button type="button" onclick="battleLeave()" class="bt-secondary" data-i18n="btLeave">部屋を出る</button>
@@ -1316,7 +1322,7 @@ window.Trystero = Trystero;
       btWaiting: '等待对手加入…', btYou: '你', btOpp: '对手', btHost: '房主', btReady: '已准备', btNotReady: '未准备', btSetReady: '准备好了！', btUnready: '取消准备',
       btLeave: '离开房间', btRule: '规则：同一套题目比 3 分钟。先被突破防线的一方输，时间到时比分数。连击满 5、打倒赤鬼或天狗，会给对手送去刺客。',
       btSettingsHost: '出题：{lv}・{diff}（按房主菜单里的设置）', btNoNet: '这个页面不能对战：Claude 上的页面限制了对外连接。请打开 GitHub 版来对战。',
-      btFail: '连接失败。换个网络或稍后再试。', btSlow: '还没找到对手，请确认房间号是否正确。', btFull: '这个房间已经满了', btLeft: '对手离开了房间',
+      btFail: '连接失败。换个网络或稍后再试。', btSlow: '还没找到对手，请确认房间号是否正确。', btFull: '这个房间已经满了', btLeft: '对手离开了房间', btPathP2P: '连接方式：直连', btPathRelay: '连接方式：经中转服务器（直连不通时自动使用）',
       btCountdown: '开始！', btAssassin: '{name} 派来了刺客 ×{n}！', btSent: '派出刺客 ×{n}！', btWin: '胜利！', btLose: '败北…', btDraw: '平局',
       btRematch: '再来一局', btResultBreach: '{name} 的防线被突破', btResultTime: '时间到，比分数', btResultLeft: '对手离开了', btNoPause: '对战中不能暂停', btBadCode: '请输入 4 位数字的房间号',
       subtitle: '用罗马音，击落平假名和片假名', hudScore: '得分', hudCombo: '连击', hudShield: '护盾', start: '出阵', waveN: '第{n}波',
@@ -1339,7 +1345,7 @@ window.Trystero = Trystero;
       btWaiting: 'Waiting for your opponent…', btYou: 'You', btOpp: 'Opponent', btHost: 'host', btReady: 'Ready', btNotReady: 'Not ready', btSetReady: "I'm ready!", btUnready: 'Not ready yet',
       btLeave: 'Leave room', btRule: 'Rules: same questions, 3 minutes. The first player whose line is breached loses; at time up, the higher score wins. A 5-hit combo, or beating an oni or a tengu, sends assassins to your opponent.',
       btSettingsHost: "Questions: {lv} · {diff} (from the host's menu)", btNoNet: "Battles can't run on this page: pages on Claude block outside connections. Open the GitHub version to battle.",
-      btFail: "Couldn't connect. Try another network or try again later.", btSlow: 'No opponent found yet. Check the room code.', btFull: 'This room is full', btLeft: 'Your opponent left the room',
+      btFail: "Couldn't connect. Try another network or try again later.", btSlow: 'No opponent found yet. Check the room code.', btFull: 'This room is full', btLeft: 'Your opponent left the room', btPathP2P: 'Connection: direct', btPathRelay: 'Connection: via relay server (used when a direct link fails)',
       btCountdown: 'Go!', btAssassin: 'Assassins ×{n} from {name}!', btSent: 'Sent assassins ×{n}!', btWin: 'You win!', btLose: 'You lose…', btDraw: 'Draw',
       btRematch: 'Rematch', btResultBreach: "{name}'s line was breached", btResultTime: 'Time up: higher score wins', btResultLeft: 'Your opponent left', btNoPause: "You can't pause during a battle", btBadCode: 'Enter the 4-digit room code',
       subtitle: 'Shoot down hiragana and katakana with romaji', hudScore: 'Score', hudCombo: 'Combo', hudShield: 'Shield', start: 'Start', waveN: 'Wave {n}',
@@ -1362,7 +1368,7 @@ window.Trystero = Trystero;
       btWaiting: '相手を待っています…', btYou: 'あなた', btOpp: '相手', btHost: '部屋主', btReady: '準備OK', btNotReady: '準備中', btSetReady: '準備OK！', btUnready: '準備をやめる',
       btLeave: '部屋を出る', btRule: 'ルール：同じ問題で3分間の勝負。先に防衛線を突破されたほうが負け、時間切れなら得点の高いほうが勝ち。5連撃、赤鬼や天狗を倒すと相手に刺客を送れます。',
       btSettingsHost: '出題：{lv}・{diff}（部屋主のメニュー設定）', btNoNet: 'このページでは対戦できません：Claude 上のページは外部への接続が制限されています。GitHub 版を開いて対戦してください。',
-      btFail: '接続できませんでした。ネットワークを変えるか、しばらくしてからお試しください。', btSlow: 'まだ相手が見つかりません。部屋番号を確認してください。', btFull: 'この部屋は満員です', btLeft: '相手が部屋を出ました',
+      btFail: '接続できませんでした。ネットワークを変えるか、しばらくしてからお試しください。', btSlow: 'まだ相手が見つかりません。部屋番号を確認してください。', btFull: 'この部屋は満員です', btLeft: '相手が部屋を出ました', btPathP2P: '接続：直接', btPathRelay: '接続：中継サーバー経由（直接つながらないときに自動で使います）',
       btCountdown: 'はじめ！', btAssassin: '{name} から刺客 ×{n}！', btSent: '刺客 ×{n} を送った！', btWin: '勝ち！', btLose: '負け…', btDraw: '引き分け',
       btRematch: 'もう一度', btResultBreach: '{name} の防衛線が突破された', btResultTime: '時間切れ：得点で勝負', btResultLeft: '相手が退出しました', btNoPause: '対戦中は一時停止できません', btBadCode: '4桁の部屋番号を入れてください',
       subtitle: 'ローマ字で、ひらがなとカタカナを撃ち落とせ', hudScore: '得点', hudCombo: '連撃', hudShield: '盾', start: '出陣', waveN: 'ウェーブ{n}',
@@ -1523,15 +1529,199 @@ window.Trystero = Trystero;
       const el = document.getElementById('paperFx');
       if (el) el.style.backgroundImage = `url(${c.toDataURL()})`;
     }
+    // ===== 联机线路 =====
+    // 两条线路同时开：
+    //   ① 直连（WebRTC，Trystero 借公共 Nostr 中继配对）：同一 Wi-Fi、普通家庭网络都能用，延迟最低
+    //   ② 中转（公共 MQTT 服务器转发）：手机流量等运营商 NAT 打不通直连时的后备
+    // 先连上哪条用哪条；直连通了就切到直连。同一条消息可能从几台服务器各来一份，按 (发送者, 序号) 去重。
+    const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+    const NET_HB_MS = 3000, NET_GONE_MS = 12000;
+
+    // 精简的 MQTT 3.1.1 客户端（WebSocket，QoS 0）：只用 CONNECT / SUBSCRIBE / PUBLISH / PINGREQ
+    function mqttClient(url, onPublish, onUp) {
+      const enc = new TextEncoder(), dec = new TextDecoder();
+      const id = 'ki' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+      const topics = new Set();
+      let ws = null, buf = new Uint8Array(0), up = false, alive = true, pid = 1, ping = 0, retry = 0, retryT = 0;
+      const str = s => { const b = enc.encode(s); const o = new Uint8Array(2 + b.length); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; };
+      const cat = (...parts) => { const o = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let k = 0; for (const p of parts) { o.set(p, k); k += p.length; } return o; };
+      const lenBytes = n => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return Uint8Array.from(o); };
+      const packet = (head, body) => cat(Uint8Array.of(head), lenBytes(body.length), body);
+      const raw = p => { if (ws && ws.readyState === 1) ws.send(p); };
+      const subscribe = t => { pid = (pid % 65535) + 1; raw(packet(0x82, cat(Uint8Array.of(pid >> 8, pid & 255), str(t), Uint8Array.of(0)))); };
+      function handle(type, flags, body) {
+        if (type === 2) {                                      // CONNACK
+          if (body[1] !== 0) { ws.close(); return; }
+          up = true; retry = 0;
+          topics.forEach(subscribe);
+          onUp && onUp();
+        } else if (type === 3) {                               // PUBLISH
+          const tl = (body[0] << 8) | body[1];
+          const topic = dec.decode(body.subarray(2, 2 + tl));
+          const off = 2 + tl + (((flags >> 1) & 3) ? 2 : 0);
+          onPublish(topic, body.slice(off));
+        }
+      }
+      function onData(chunk) {
+        buf = buf.length ? cat(buf, chunk) : chunk;
+        for (;;) {
+          if (buf.length < 2) return;
+          let len = 0, mul = 1, i = 1, b;
+          do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while ((b & 128) && i < 5);
+          if (buf.length < i + len) return;
+          const body = buf.slice(i, i + len), h = buf[0];
+          buf = buf.slice(i + len);
+          try { handle(h >> 4, h & 15, body); } catch (e) {}
+        }
+      }
+      function connect() {
+        if (!alive) return;
+        try { ws = new WebSocket(url, 'mqtt'); } catch (e) { schedule(); return; }
+        ws.binaryType = 'arraybuffer';
+        buf = new Uint8Array(0);
+        ws.onopen = () => raw(packet(0x10, cat(str('MQTT'), Uint8Array.of(4, 0x02, 0, 60), str(id))));
+        ws.onmessage = e => { if (e.data instanceof ArrayBuffer) onData(new Uint8Array(e.data)); };
+        ws.onclose = () => { up = false; schedule(); };
+        ws.onerror = () => {};
+      }
+      function schedule() {
+        if (!alive) return;
+        clearTimeout(retryT);
+        retryT = setTimeout(connect, Math.min(15000, 1500 * 2 ** retry++));
+      }
+      ping = setInterval(() => { if (up) raw(Uint8Array.of(0xC0, 0)); }, 25000);
+      connect();
+      return {
+        get up() { return up; },
+        sub(t) { topics.add(t); if (up) subscribe(t); },
+        pub(t, payload) { if (up) raw(packet(0x30, cat(str(t), payload))); },
+        close() { alive = false; clearInterval(ping); clearTimeout(retryT); try { if (up) raw(Uint8Array.of(0xE0, 0)); ws && ws.close(); } catch (e) {} }
+      };
+    }
+
+    // 房间号 → 主题名和密钥（服务器上看到的只是一串散列和密文）
+    async function netKeys(code) {
+      const enc = new TextEncoder();
+      const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const topic = 'kiv1/' + (await hex('topic|' + NET_APP + '|' + code)).slice(0, 32);
+      const raw = await crypto.subtle.digest('SHA-256', enc.encode('key|' + NET_APP + '|' + code));
+      const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+      return {
+        topic,
+        seal: async obj => { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)))); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return o; },
+        open: async bytes => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12))))
+      };
+    }
+
+    // 两条线路合成一个房间：对上层只暴露 send / leave / path，以及 onJoin / onLeave / onMessage / onError / onPath
+    function openHybridRoom(code, h) {
+      const me = Math.random().toString(36).slice(2, 12);
+      let partner = null, seq = 0, closed = false, fullSent = false, path = null, p2pUp = false;
+      const lastSeen = {}, taken = {}, seen = {}, p2pIds = {};
+      const now = () => Date.now();
+      function setPath() {
+        const p = !partner ? null : p2pUp ? 'p2p' : 'relay';
+        if (p !== path) { path = p; h.onPath && h.onPath(p); }
+      }
+      function fresh(env) {                                    // 去重：同一个人的同一序号只处理一次
+        const s = seen[env.i] || (seen[env.i] = new Set());
+        if (s.has(env.s)) return false;
+        s.add(env.s);
+        if (s.size > 400) { const cut = env.s - 300; for (const v of s) if (v < cut) s.delete(v); }
+        return true;
+      }
+      function dropPartner() {
+        if (!partner) return;
+        const id = partner; partner = null; p2pUp = false; setPath();
+        h.onLeave(id);
+      }
+      function present(id, p) {
+        lastSeen[id] = now();
+        if (p && p !== me) taken[id] = p; else delete taken[id];
+        if (id === partner) { if (taken[id]) dropPartner(); return; }
+        if (partner) return;
+        if (taken[id]) { if (!fullSent) { fullSent = true; h.onError('room-full'); } return; }
+        partner = id; fullSent = false;
+        beat();
+        setPath();
+        h.onJoin(id);
+      }
+      function receive(env, via, peerId) {
+        if (closed || !env || typeof env !== 'object' || typeof env.i !== 'string' || env.i === me || typeof env.s !== 'number') return;
+        if (via === 'p2p') p2pIds[peerId] = env.i;
+        if (!fresh(env)) return;
+        if (env.k === 'bye') { if (env.i === partner) dropPartner(); return; }
+        present(env.i, env.p);
+        if (via === 'p2p' && env.i === partner && !p2pUp) { p2pUp = true; setPath(); }
+        if (env.k === 'm' && env.i === partner) h.onMessage(env.d, env.i);
+      }
+
+      // ② 中转线路
+      let brokers = [], keys = null;
+      const relayOut = env => { if (!keys) return; keys.seal(env).then(b => { for (const c of brokers) c.pub(keys.topic, b); }).catch(() => {}); };
+      if (window.crypto && crypto.subtle && window.WebSocket) {
+        netKeys(code).then(k => {
+          if (closed) return;
+          keys = k;
+          const urls = Array.isArray(window.KI_BROKERS) ? window.KI_BROKERS : MQTT_BROKERS;
+          brokers = urls.map(u => mqttClient(u, (t, bytes) => { if (t === keys.topic) keys.open(bytes).then(env => receive(env, 'relay')).catch(() => {}); }, () => beat()));
+          brokers.forEach(c => c.sub(keys.topic));
+        }).catch(e => console.warn('relay off', e));
+      }
+      // ① 直连
+      let room = null, act = null;
+      if (window.Trystero && window.RTCPeerConnection && !window.KI_NO_P2P) {
+        try {
+          const cfg = { appId: NET_APP, password: 'kana-room-' + code, maxUsers: 2, identity: 'none' };
+          if (Array.isArray(window.KI_RELAYS)) cfg.relayConfig = { urls: window.KI_RELAYS };   // 只在本地测试时指定信令中继
+          room = window.Trystero.joinRoom(cfg, 'room-' + code);
+          act = room.makeAction('m');
+          act.onMessage((data, ctx) => receive(data, 'p2p', ctx && (ctx.peerId || ctx.userId)));
+          room.onUserJoin(() => { act.send({ i: me, s: ++seq, k: 'hb', p: partner }).catch(() => {}); });
+          room.onUserLeave(ctx => {
+            const id = p2pIds[ctx && (ctx.peerId || ctx.userId)];
+            if (id && id === partner) { p2pUp = false; setPath(); if (now() - (lastSeen[id] || 0) > NET_HB_MS * 2) dropPartner(); }
+          });
+          if (room.onError) room.onError(err => { if ((err && err.code) === 'room-full' && !partner) h.onError('room-full'); });
+        } catch (e) { console.warn('p2p off', e); room = null; act = null; }
+      }
+
+      function beat() { if (!closed) relayOut({ i: me, s: ++seq, k: 'hb', p: partner }); }
+      const hbTimer = setInterval(() => {
+        beat();
+        if (partner && !p2pUp && now() - (lastSeen[partner] || 0) > NET_GONE_MS) dropPartner();
+      }, NET_HB_MS);
+      const onHide = () => { if (!closed) relayOut({ i: me, s: ++seq, k: 'bye' }); };
+      window.addEventListener('pagehide', onHide);
+
+      return {
+        path: () => path,
+        send(d) {
+          const env = { i: me, s: ++seq, k: 'm', d };
+          if (p2pUp && act) act.send(env).catch(() => relayOut(env));
+          else relayOut(env);
+        },
+        leave() {
+          if (closed) return;
+          const bye = { i: me, s: ++seq, k: 'bye' };
+          if (act) act.send(bye).catch(() => {});
+          relayOut(bye);
+          closed = true;
+          clearInterval(hbTimer);
+          window.removeEventListener('pagehide', onHide);
+          setTimeout(() => { brokers.forEach(c => c.close()); if (room) room.leave().catch(() => {}); }, 300);
+        }
+      };
+    }
     // ===== 联机对战 =====
-    // 浏览器之间点对点（WebRTC）。配对用 Trystero 借公共 Nostr 中继完成，不需要自己的服务器。
+    // 线路见上面的 openHybridRoom（直连 + 中转），不需要自己的服务器。
     // 测试时（window.KI_LOCALNET）改用 BroadcastChannel，在同一浏览器的两个页面之间模拟。
     const NET_APP = 'kana-invaders-3d/anfen-v1';
     const BATTLE_MS = 180000;
     let RNG = Math.random;                         // 对战时换成同一个种子的随机数，两边出题一致
     function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
     function netBlockedHere() { return /(^|\.)claude\.ai$|claudeusercontent|anthropic/i.test(location.hostname); }
-    function netAvailable() { return !!window.KI_LOCALNET || (!!window.Trystero && !!window.RTCPeerConnection && !netBlockedHere()); }
+    function netAvailable() { return !!window.KI_LOCALNET || (!netBlockedHere() && ((!!window.Trystero && !!window.RTCPeerConnection) || (!!window.WebSocket && !!(window.crypto && crypto.subtle)))); }
     function openRoom(code, h) {
       if (window.KI_LOCALNET) {
         const id = Math.random().toString(36).slice(2), peers = new Set();
@@ -1545,15 +1735,7 @@ window.Trystero = Trystero;
         setTimeout(() => bc.postMessage({ t: '__hi', from: id }), 60);
         return { send: d => bc.postMessage({ t: 'm', d, from: id }), leave: () => { try { bc.postMessage({ t: '__bye', from: id }); bc.close(); } catch (e) {} } };
       }
-      const cfg = { appId: NET_APP, password: 'kana-room-' + code, maxUsers: 2, identity: 'none' };
-      if (Array.isArray(window.KI_RELAYS)) cfg.relayConfig = { urls: window.KI_RELAYS };   // 只在本地测试时指定中继
-      const room = window.Trystero.joinRoom(cfg, 'room-' + code);
-      const act = room.makeAction('m');
-      act.onMessage((data, ctx) => h.onMessage(data, ctx && (ctx.userId || ctx.peerId)));
-      room.onUserJoin(ctx => h.onJoin(ctx.userId));
-      room.onUserLeave(ctx => h.onLeave(ctx.userId));
-      if (room.onError) room.onError(err => h.onError((err && err.code) || 'error'));
-      return { send: d => { act.send(d).catch(() => {}); }, leave: () => { room.leave().catch(() => {}); } };
+      return openHybridRoom(code, h);
     }
 
     const BT = { conn: null, code: '', host: false, token: 0, phase: 'idle', me: { name: '', ready: false }, opp: null,
@@ -1597,7 +1779,8 @@ window.Trystero = Trystero;
           onJoin: () => { sendHi(); },
           onLeave: () => onOppLeft(),
           onError: code2 => battleMsg('btMsg2', code2 === 'room-full' ? t('btFull') : t('btFail')),
-          onMessage: (m, from) => onBattleMessage(m, from)
+          onMessage: (m, from) => onBattleMessage(m, from),
+          onPath: () => renderLobby()
         });
       } catch (e) { console.error(e); battleMsg('btMsg', t('btFail')); BT.phase = 'idle'; return; }
       renderLobby();
@@ -1697,6 +1880,10 @@ window.Trystero = Trystero;
       const hostLv = BT.host ? menuLevel : (BT.opp && BT.opp.lv) || menuLevel;
       const hostDiff = BT.host ? difficulty : (BT.opp && BT.opp.diff) || difficulty;
       $b('btSettings').textContent = t('btSettingsHost', { lv: levelName(hostLv), diff: (t('diffName') || {})[hostDiff] || hostDiff });
+      const pth = BT.opp && BT.conn && BT.conn.path ? BT.conn.path() : null;
+      const pe = $b('btPath');
+      pe.hidden = !pth;
+      if (pth) { pe.textContent = t(pth === 'p2p' ? 'btPathP2P' : 'btPathRelay'); pe.className = 'bt-path ' + pth; }
       const rb = $b('btReadyBtn');
       rb.textContent = BT.me.ready ? t('btUnready') : t('btSetReady');
       rb.classList.toggle('is-ready', BT.me.ready);
@@ -1746,7 +1933,8 @@ window.Trystero = Trystero;
     // 每帧（游戏进行中）：计时、同步状态、放出对手派来的刺客
     function battleTick(now) {
       if (BT.phase !== 'playing') return;
-      if (now - BT.sentAt > 300 && BT.conn) {
+      const every = BT.conn && BT.conn.path && BT.conn.path() === 'relay' ? 600 : 300;   // 走中转时少发一点
+      if (now - BT.sentAt > every && BT.conn) {
         BT.sentAt = now;
         BT.conn.send({ t: 'st', score, combo, lives, bonus: bonusLives, kills: defeatedCount });
         updateBattleBar();
